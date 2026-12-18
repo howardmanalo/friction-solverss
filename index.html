@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Statics Friction Solver | MATALOG JAMES HARLEY M.</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0ea5e9;
+      --border: #334155;
+      --success: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+    }
+    .container { max-width: 960px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 2rem; }
+    header h1 { font-size: 2rem; color: var(--accent); margin-bottom: 0.4rem; }
+    header p { color: var(--muted); }
+    .author {
+      margin-top: 0.6rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text);
+      letter-spacing: 0.04em;
+    }
+    .tabs {
+      display: flex;
+      gap: 0.75rem;
+      justify-content: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.7rem 1.4rem;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .tab-btn.active, .tab-btn:hover {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.5rem;
+      display: none;
+    }
+    .card.active { display: block; }
+    .card h2 { color: var(--accent); margin-bottom: 0.5rem; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
+      margin: 1.25rem 0;
+    }
+    label { display: block; font-size: 0.9rem; color: var(--muted); margin-bottom: 0.3rem; }
+    input {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      color: var(--text);
+      font-size: 1rem;
+    }
+    button.solve-btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 0.7rem 1.5rem;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 0.5rem;
+    }
+    button.solve-btn:hover { background: var(--accent-hover); }
+    .output {
+      margin-top: 1.5rem;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--success);
+      border-radius: 8px;
+      padding: 1.25rem;
+    }
+    .output h3 { color: var(--success); margin-bottom: 0.5rem; }
+    .output pre {
+      white-space: pre-wrap;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.95rem;
+      color: #e2e8f0;
+    }
+    footer {
+      text-align: center;
+      margin-top: 2rem;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Statics of Rigid Bodies — Friction Solver</h1>
+      <p>Interactive calculators for Problems 8.F2, 8.141, and 8.137</p>
+      <p class="author">By: MATALOG JAMES HARLEY M.</p>
+    </header>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="openTab('p8f2', this)">Problem 8.F2 (Blocks & Pulleys)</button>
+      <button class="tab-btn" onclick="openTab('p8141', this)">Problem 8.141 (Double Wedges)</button>
+      <button class="tab-btn" onclick="openTab('p8137', this)">Problem 8.137 (Slender Rod & Peg)</button>
+    </div>
+
+    <!-- Problem 8.F2 -->
+    <section id="p8f2" class="card active">
+      <h2>Problem 8.F2: Two Blocks Connected by Cable & Pulleys</h2>
+      <p style="color: var(--muted); font-size: 0.95rem;">
+        Find the smallest horizontal force <strong>P</strong> required to initiate motion of blocks A and B.
+      </p>
+      <div class="grid">
+        <div>
+          <label for="wa">Weight of Block A (lb)</label>
+          <input type="number" id="wa" value="60" step="any" />
+        </div>
+        <div>
+          <label for="wb">Weight of Block B (lb)</label>
+          <input type="number" id="wb" value="40" step="any" />
+        </div>
+        <div>
+          <label for="mu1">Static Friction Coefficient (μₛ)</label>
+          <input type="number" id="mu1" value="0.30" step="0.01" />
+        </div>
+      </div>
+      <button class="solve-btn" onclick="solve8F2()">Solve 8.F2</button>
+      <div class="output" id="out8f2"></div>
+    </section>
+
+    <!-- Problem 8.141 -->
+    <section id="p8141" class="card">
+      <h2>Problem 8.141: Two Wedges Positioning a Block</h2>
+      <p style="color: var(--muted); font-size: 0.95rem;">
+        Find the smallest horizontal force <strong>P</strong> applied to the lower wedge to lift the block.
+      </p>
+      <div class="grid">
+        <div>
+          <label for="wblock">Block Weight (lb)</label>
+          <input type="number" id="wblock" value="400" step="any" />
+        </div>
+        <div>
+          <label for="thetaW">Wedge Angle θ (deg)</label>
+          <input type="number" id="thetaW" value="10" step="any" />
+        </div>
+        <div>
+          <label for="mu2">Static Friction Coefficient (μₛ)</label>
+          <input type="number" id="mu2" value="0.25" step="0.01" />
+        </div>
+      </div>
+      <button class="solve-btn" onclick="solve8141()">Solve 8.141</button>
+      <div class="output" id="out8141"></div>
+    </section>
+
+    <!-- Problem 8.137 -->
+    <section id="p8137" class="card">
+      <h2>Problem 8.137: Slender Rod Between Peg C & Wall</h2>
+      <p style="color: var(--muted); font-size: 0.95rem;">
+        Determine the range of ratio <strong>L/a</strong> for which equilibrium is maintained.
+      </p>
+      <div class="grid">
+        <div>
+          <label for="thetaR">Angle with Vertical Wall θ (deg)</label>
+          <input type="number" id="thetaR" value="30" step="any" />
+        </div>
+        <div>
+          <label for="mu3">Static Friction at Peg C (μₛ)</label>
+          <input type="number" id="mu3" value="0.15" step="0.01" />
+        </div>
+      </div>
+      <button class="solve-btn" onclick="solve8137()">Solve 8.137</button>
+      <div class="output" id="out8137"></div>
+    </section>
+
+    <footer>
+      Submitted by MATALOG JAMES HARLEY M.
+    </footer>
+  </div>
+
+  <script>
+    function openTab(id, btn) {
+      document.querySelectorAll('.card').forEach(c => c.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function solve8F2() {
+      const Wa = parseFloat(document.getElementById('wa').value);
+      const Wb = parseFloat(document.getElementById('wb').value);
+      const mu = parseFloat(document.getElementById('mu1').value);
+
+      const Fb = mu * Wb;
+      const T = Fb / 3;
+      const Fa = mu * Wa;
+      const P = Fa + 2 * T;
+
+      document.getElementById('out8f2').innerHTML = `
+        <h3>Answer: P = ${P.toFixed(2)} lb</h3>
+        <pre>Step 1 (Block B):
+  N_B = W_B = ${Wb.toFixed(2)} lb
+  F_B = μₛ * N_B = ${mu} * ${Wb} = ${Fb.toFixed(2)} lb
+  3T = F_B  →  T = ${T.toFixed(2)} lb
+
+Step 2 (Block A):
+  N_A = W_A = ${Wa.toFixed(2)} lb
+  F_A = μₛ * N_A = ${mu} * ${Wa} = ${Fa.toFixed(2)} lb
+  P = F_A + 2T = ${Fa.toFixed(2)} + 2(${T.toFixed(2)}) = ${P.toFixed(2)} lb</pre>`;
+    }
+
+    function solve8141() {
+      const W = parseFloat(document.getElementById('wblock').value);
+      const thetaDeg = parseFloat(document.getElementById('thetaW').value);
+      const mu = parseFloat(document.getElementById('mu2').value);
+
+      const phi = Math.atan(mu);
+      const theta = thetaDeg * Math.PI / 180;
+      const phiDeg = phi * 180 / Math.PI;
+
+      const R2 = W / (Math.cos(theta + phi) - Math.sin(theta + phi) * Math.tan(phi));
+      const R1 = R2 * Math.sin(theta + phi) / Math.cos(phi);
+      const R3 = R2 * Math.cos(theta + phi) / Math.cos(phi);
+      const P = R2 * Math.sin(theta + phi) + R3 * Math.sin(phi);
+
+      document.getElementById('out8141').innerHTML = `
+        <h3>Answer: P = ${P.toFixed(2)} lb</h3>
+        <pre>Friction angle φₛ = arctan(${mu}) = ${phiDeg.toFixed(3)}°
+Total angle (θ + φₛ) = ${(thetaDeg + phiDeg).toFixed(3)}°
+
+Block + Upper Wedge:
+  R₂ = ${R2.toFixed(2)} lb
+  R₁ = ${R1.toFixed(2)} lb
+
+Lower Wedge:
+  R₃ = ${R3.toFixed(2)} lb
+  P = R₂·sin(θ+φₛ) + R₃·sin(φₛ) = ${P.toFixed(2)} lb</pre>`;
+    }
+
+    function solve8137() {
+      const thetaDeg = parseFloat(document.getElementById('thetaR').value);
+      const mu = parseFloat(document.getElementById('mu3').value);
+      const theta = thetaDeg * Math.PI / 180;
+
+      const sinT = Math.sin(theta);
+      const cosT = Math.cos(theta);
+      const denomCommon = sinT * sinT;
+
+      const minRatio = 1 / (denomCommon * (sinT + mu * cosT));
+      const maxRatio = 1 / (denomCommon * (sinT - mu * cosT));
+
+      document.getElementById('out8137').innerHTML = `
+        <h3>Answer: ${minRatio.toFixed(2)} ≤ L/a ≤ ${maxRatio.toFixed(2)}</h3>
+        <pre>At θ = ${thetaDeg}°, μₛ = ${mu}:
+  (L/a)_min = 1 / [sin²θ (sinθ + μₛ cosθ)] = ${minRatio.toFixed(3)}
+  (L/a)_max = 1 / [sin²θ (sinθ - μₛ cosθ)] = ${maxRatio.toFixed(3)}</pre>`;
+    }
+
+    // Run defaults on load
+    solve8F2();
+    solve8141();
+    solve8137();
+  </script>
+</body>
+</html>
